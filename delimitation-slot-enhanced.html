@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BJP Promise Machine – BETA v2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;600;700;900&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Rajdhani', 'Arial Black', sans-serif; }
+
+  /* ========================================
+     COMPACT NOTICE MODAL
+  ======================================== */
+  #notice-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.88);
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+
+  #notice-box {
+    background: #0d0d0d;
+    border: 2px solid #FF9933;
+    border-top: 5px solid #FF9933;
+    max-width: 460px;
+    width: 100%;
+    padding: 22px 22px 18px;
+  }
+
+  #notice-box h2 {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: clamp(17px, 4vw, 22px);
+    font-weight: 900;
+    color: #FF9933;
+    letter-spacing: 2px;
+    text-align: center;
+    margin-bottom: 4px;
+    text-transform: uppercase;
+  }
+
+  #notice-box .notice-tag {
+    display: block;
+    text-align: center;
+    font-size: clamp(10px, 2.5vw, 12px);
+    color: #666;
+    letter-spacing: 1px;
+    margin-bottom: 14px;
+  }
+
+  #notice-box .notice-lines {
+    font-size: clamp(13px, 3vw, 15px);
+    color: #bbb;
+    line-height: 1.75;
+    margin-bottom: 14px;
+  }
+
+  #notice-box .notice-lines span { color: #FF9933; font-weight: 700; }
+  #notice-box .notice-lines .pink { color: #FF69B4; }
+
+  #notice-box .notice-warn {
+    font-size: clamp(10px, 2.5vw, 12px);
+    color: #555;
+    text-align: center;
+    margin-bottom: 16px;
+    font-style: italic;
+  }
+
+  #notice-enter-btn {
+    display: block;
+    width: 100%;
+    background: #FF9933;
+    color: #000;
+    border: none;
+    padding: 13px;
+    font-family: 'Rajdhani', sans-serif;
+    font-size: clamp(14px, 3.5vw, 18px);
+    font-weight: 900;
+    cursor: pointer;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    transition: background 0.15s;
+  }
+  #notice-enter-btn:hover { background: #FF6600; color: #fff; }
+
+  /* ========================================
+     MAIN LAYOUT
+  ======================================== */
+  .machine-wrap {
+    background: #0A0A0A;
+    min-height: 100vh;
+    padding: 12px 10px;
+    color: #fff;
+    max-width: 640px;
+    margin: 0 auto;
+  }
+
+  /* TICKER */
+  .top-ticker {
+    background: #8B0000;
+    color: #fff;
+    font-size: clamp(13px, 3vw, 16px);
+    font-weight: 700;
+    overflow: hidden;
+    padding: 7px 0;
+    border-radius: 6px;
+    margin-bottom: 12px;
+    white-space: nowrap;
+  }
+  .ticker-inner {
+    display: inline-block;
+    animation: ticker 22s linear infinite;
+  }
+  @keyframes ticker { 0%{transform:translateX(100vw)} 100%{transform:translateX(-100%)} }
+
+  /* TITLE */
+  .game-title {
+    text-align: center;
+    font-size: clamp(22px, 6vw, 34px);
+    font-weight: 900;
+    color: #FF9933;
+    letter-spacing: 2px;
+    margin-bottom: 4px;
+    text-transform: uppercase;
+    text-shadow: 0 0 14px rgba(255,153,51,0.5);
+  }
+  .game-sub {
+    text-align: center;
+    font-size: clamp(12px, 2.8vw, 15px);
+    color: #666;
+    margin-bottom: 14px;
+    letter-spacing: 1px;
+  }
+
+  /* SCORE ROW */
+  .score-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .score-card {
+    flex: 1;
+    background: #111;
+    border-radius: 10px;
+    padding: 10px 8px;
+    text-align: center;
+    border: 1px solid #222;
+  }
+  .score-card .s-label {
+    font-size: clamp(10px, 2.2vw, 13px);
+    color: #555;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+    display: block;
+    font-weight: 600;
+  }
+  .score-card .s-value {
+    font-size: clamp(26px, 6vw, 34px);
+    font-weight: 900;
+    display: block;
+    line-height: 1;
+  }
+  .s-red { color: #FF3333; }
+  .s-green { color: #00FF88; }
+  .s-orange { color: #FF9933; }
+
+  /* SLOT MACHINE */
+  .slot-machine {
+    background: linear-gradient(180deg, #1A0800, #0D0500);
+    border: 3px solid #FF9933;
+    border-radius: 16px;
+    padding: 16px 12px;
+    margin-bottom: 14px;
+    position: relative;
+  }
+  .slot-label {
+    text-align: center;
+    font-size: clamp(11px, 2.8vw, 15px);
+    color: #FF9933;
+    letter-spacing: 3px;
+    margin-bottom: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+  .reels-row {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    margin-bottom: 14px;
+  }
+  .reel {
+    flex: 1;
+    height: clamp(80px, 18vw, 110px);
+    background: #000;
+    border: 2px solid #333;
+    border-radius: 10px;
+    overflow: hidden;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .reel-display {
+    font-weight: 900;
+    text-align: center;
+    line-height: 1.2;
+    padding: 4px;
+    transition: all 0.1s;
+  }
+  .reel-display .reel-emoji {
+    font-size: clamp(28px, 7vw, 40px);
+    display: block;
+  }
+  .reel-display .reel-text {
+    font-size: clamp(10px, 2.2vw, 13px);
+    color: #aaa;
+    display: block;
+    margin-top: 3px;
+  }
+  .reel.spinning .reel-display {
+    animation: reel-spin 0.15s linear infinite;
+  }
+  @keyframes reel-spin {
+    0%{opacity:1;transform:translateY(0)}
+    50%{opacity:0.3;transform:translateY(-10px)}
+    100%{opacity:1;transform:translateY(0)}
+  }
+  .reel-shine {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 30%;
+    background: linear-gradient(180deg, rgba(255,255,255,0.05), transparent);
+    pointer-events: none;
+    border-radius: 8px 8px 0 0;
+  }
+
+  /* SLOT RESULT */
+  .slot-result {
+    background: #0A0A0A;
+    border: 2px solid #333;
+    border-radius: 10px;
+    padding: 12px 14px;
+    text-align: center;
+    min-height: 70px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    margin-bottom: 12px;
+    transition: border-color 0.3s;
+  }
+  .slot-result.win { border-color: #FF9933; background: #1A0800; }
+  .slot-result.lose { border-color: #FF2222; background: #0A0000; }
+  .result-main {
+    font-size: clamp(14px, 3.5vw, 18px);
+    font-weight: 700;
+    color: #FF9933;
+    line-height: 1.4;
+  }
+  .result-fact {
+    font-size: clamp(11px, 2.6vw, 14px);
+    color: #FF6666;
+    margin-top: 8px;
+    line-height: 1.6;
+    border-top: 1px solid #333;
+    padding-top: 8px;
+    font-style: italic;
+  }
+
+  /* SPIN BUTTON */
+  .spin-btn {
+    width: 100%;
+    background: #FF9933;
+    color: #000;
+    border: none;
+    border-radius: 10px;
+    padding: 15px;
+    font-size: clamp(17px, 4.5vw, 22px);
+    font-weight: 900;
+    cursor: pointer;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    transition: all 0.15s;
+    font-family: inherit;
+  }
+  .spin-btn:active { transform: scale(0.97); background: #CC7700; }
+  .spin-btn:disabled { background: #333; color: #666; cursor: not-allowed; }
+
+  /* VENDING MACHINE */
+  .vending-machine {
+    background: #0D0D0D;
+    border: 3px solid #444;
+    border-radius: 16px;
+    padding: 16px 12px;
+    margin-bottom: 14px;
+  }
+  .vend-label {
+    text-align: center;
+    font-size: clamp(12px, 2.8vw, 15px);
+    color: #888;
+    letter-spacing: 3px;
+    margin-bottom: 14px;
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+  .vend-items {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .vend-item {
+    background: #111;
+    border: 2px solid #222;
+    border-radius: 10px;
+    padding: 12px 8px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.15s;
+    position: relative;
+  }
+  .vend-item:active { transform: scale(0.96); }
+  .vend-item.available { border-color: #FF993344; }
+  .vend-item.unavailable { border-color: #FF222244; opacity: 0.85; }
+  .vend-item .v-emoji {
+    font-size: clamp(26px, 6.5vw, 36px);
+    display: block;
+    margin-bottom: 6px;
+  }
+  .vend-item .v-name {
+    font-size: clamp(12px, 3vw, 15px);
+    font-weight: 700;
+    color: #ccc;
+    display: block;
+    line-height: 1.3;
+  }
+  .vend-item .v-status {
+    font-size: clamp(10px, 2.4vw, 13px);
+    margin-top: 5px;
+    display: block;
+    font-weight: 700;
+  }
+  .v-status.avail { color: #00FF88; }
+  .v-status.unavail { color: #FF3333; }
+  .vend-item .sold-badge {
+    position: absolute;
+    top: 6px; right: 6px;
+    background: #FF2222;
+    color: #fff;
+    font-size: clamp(8px, 2vw, 10px);
+    font-weight: 900;
+    padding: 2px 6px;
+    border-radius: 4px;
+    letter-spacing: 0.5px;
+  }
+
+  .vend-output {
+    background: #000;
+    border: 2px solid #333;
+    border-radius: 10px;
+    padding: 14px;
+    min-height: 70px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    flex-direction: column;
+  }
+  .vend-output .vo-main {
+    font-size: clamp(14px, 3.5vw, 17px);
+    font-weight: 700;
+    line-height: 1.5;
+    color: #FF9933;
+  }
+  .vend-output .vo-fact {
+    font-size: clamp(11px, 2.6vw, 14px);
+    color: #FF6666;
+    margin-top: 7px;
+    line-height: 1.55;
+    font-style: italic;
+  }
+
+  /* BLAME METER */
+  .blame-section {
+    background: #0A0000;
+    border: 2px solid #8B0000;
+    border-radius: 12px;
+    padding: 14px;
+    margin-bottom: 14px;
+  }
+  .blame-title {
+    font-size: clamp(13px, 3vw, 16px);
+    color: #FF4444;
+    letter-spacing: 2px;
+    font-weight: 700;
+    margin-bottom: 10px;
+    text-transform: uppercase;
+  }
+  .blame-bar-bg {
+    background: #1A0000;
+    border-radius: 6px;
+    height: 22px;
+    overflow: hidden;
+    margin-bottom: 8px;
+    border: 1px solid #330000;
+  }
+  .blame-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #CC0000, #FF4444);
+    border-radius: 6px;
+    width: 0%;
+    transition: width 0.5s ease;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    padding-right: 8px;
+    font-size: clamp(11px, 2.5vw, 13px);
+    font-weight: 700;
+    color: #fff;
+  }
+  .blame-desc {
+    font-size: clamp(12px, 2.8vw, 14px);
+    color: #884444;
+    text-align: center;
+    font-style: italic;
+  }
+
+  /* FOOTER */
+  .footer-note {
+    text-align: center;
+    font-size: clamp(11px, 2.4vw, 13px);
+    color: #333;
+    padding: 10px 0 6px;
+    line-height: 1.7;
+  }
+
+  /* RESPONSIVE */
+  @media (max-width: 380px) {
+    .vend-items { grid-template-columns: 1fr 1fr; gap: 6px; }
+    .score-row { gap: 5px; }
+    .machine-wrap { padding: 10px 8px; }
+  }
+  @media (min-width: 600px) {
+    .machine-wrap { padding: 18px 20px; }
+    .reels-row { gap: 12px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ========================================
+     COMPACT NOTICE MODAL
+======================================== -->
+<div id="notice-overlay">
+  <div id="notice-box">
+    <h2>⚙️ BJP PROMISE MACHINE</h2>
+    <span class="notice-tag">EDUCATIONAL SATIRE — HOW TO PLAY</span>
+
+    <div class="notice-lines">
+      🎰 <span>SPIN</span> the slot machine to reveal BJP's delivery record on women's rights & delimitation.<br>
+      🛒 <span>PRESS</span> vending buttons to "claim" your constitutional rights — some are locked <span class="pink">🔒</span>, some are infinite stock.<br>
+      📊 <span>WATCH</span> the Congress Blame Meter fill up as the machine deflects every question.
+    </div>
+
+    <div class="notice-warn">⚠ Political satire based on public policy data. Not a personal attack.</div>
+
+    <button id="notice-enter-btn" onclick="document.getElementById('notice-overlay').style.display='none'">▶ ENTER THE MACHINE</button>
+  </div>
+</div>
+
+<!-- MAIN WRAP -->
+<div class="machine-wrap">
+
+  <div class="top-ticker">
+    <span class="ticker-inner">
+      &nbsp;&nbsp; CONGRESS BLOCKED WOMEN'S RESERVATION FOR DECADES &nbsp;&nbsp;|&nbsp;&nbsp; ONLY BJP DELIVERED NARI SHAKTI VANDAN &nbsp;&nbsp;|&nbsp;&nbsp; DELIMITATION IS DEMOCRACY &nbsp;&nbsp;|&nbsp;&nbsp; CENSUS DELAYED DUE TO COVID (SINCE 2021) &nbsp;&nbsp;|&nbsp;&nbsp; SOUTH INDIA IS OUR PRIDE &nbsp;&nbsp;|&nbsp;&nbsp; MODI HAI TO MUMKIN HAI &nbsp;&nbsp;|&nbsp;&nbsp; CONGRESS BLOCKED WOMEN'S RESERVATION FOR DECADES &nbsp;&nbsp;|&nbsp;&nbsp; ONLY BJP DELIVERED NARI SHAKTI VANDAN &nbsp;&nbsp;
+    </span>
+  </div>
+
+  <div class="game-title">BJP PROMISE MACHINE</div>
+  <div class="game-sub">BETA v2026 — EDUCATIONAL SATIRE</div>
+
+  <!-- SCORE ROW -->
+  <div class="score-row">
+    <div class="score-card">
+      <span class="s-label">Congress Blamed</span>
+      <span class="s-value s-red" id="cnt-blame">0</span>
+    </div>
+    <div class="score-card">
+      <span class="s-label">Promises Spun</span>
+      <span class="s-value s-orange" id="cnt-spin">0</span>
+    </div>
+    <div class="score-card">
+      <span class="s-label">Women Helped</span>
+      <span class="s-value s-green">0</span>
+    </div>
+  </div>
+
+  <!-- SLOT MACHINE -->
+  <div class="slot-machine">
+    <div class="slot-label">PULL TO SEE WHAT BJP DELIVERS</div>
+
+    <div class="reels-row">
+      <div class="reel" id="reel1">
+        <div class="reel-display" id="rd1">
+          <span class="reel-emoji">🪷</span>
+          <span class="reel-text">SPIN!</span>
+        </div>
+        <div class="reel-shine"></div>
+      </div>
+      <div class="reel" id="reel2">
+        <div class="reel-display" id="rd2">
+          <span class="reel-emoji">🪷</span>
+          <span class="reel-text">SPIN!</span>
+        </div>
+        <div class="reel-shine"></div>
+      </div>
+      <div class="reel" id="reel3">
+        <div class="reel-display" id="rd3">
+          <span class="reel-emoji">🪷</span>
+          <span class="reel-text">SPIN!</span>
+        </div>
+        <div class="reel-shine"></div>
+      </div>
+    </div>
+
+    <div class="slot-result" id="slot-result">
+      <div class="result-main">Press SPIN to reveal BJP's delivery record</div>
+    </div>
+
+    <button class="spin-btn" id="spin-btn" onclick="spinMachine()">SPIN THE MACHINE</button>
+  </div>
+
+  <!-- VENDING MACHINE -->
+  <div class="vending-machine">
+    <div class="vend-label">PRESS ANY BUTTON TO CLAIM YOUR RIGHTS</div>
+
+    <div class="vend-items">
+      <div class="vend-item unavailable" onclick="vend('women')">
+        <span class="sold-badge">LOCKED</span>
+        <span class="v-emoji">👩</span>
+        <span class="v-name">Women's 33% Seats</span>
+        <span class="v-status unavail">OUT OF STOCK TILL 2034</span>
+      </div>
+      <div class="vend-item available" onclick="vend('blame')">
+        <span class="v-emoji">📢</span>
+        <span class="v-name">Congress Blame Statement</span>
+        <span class="v-status avail">INFINITE STOCK</span>
+      </div>
+      <div class="vend-item unavailable" onclick="vend('census')">
+        <span class="sold-badge">MISSING</span>
+        <span class="v-emoji">📊</span>
+        <span class="v-name">2021 Census Data</span>
+        <span class="v-status unavail">NEVER ARRIVED</span>
+      </div>
+      <div class="vend-item available" onclick="vend('vikas')">
+        <span class="v-emoji">🛣️</span>
+        <span class="v-name">Vikas Promise</span>
+        <span class="v-status avail">ALWAYS AVAILABLE</span>
+      </div>
+      <div class="vend-item unavailable" onclick="vend('seats')">
+        <span class="sold-badge">STOLEN</span>
+        <span class="v-emoji">🗺️</span>
+        <span class="v-name">South India Seats</span>
+        <span class="v-status unavail">BEING TRANSFERRED TO UP</span>
+      </div>
+      <div class="vend-item available" onclick="vend('namo')">
+        <span class="v-emoji">🙏</span>
+        <span class="v-name">Modi Ji Speech</span>
+        <span class="v-status avail">UNLIMITED</span>
+      </div>
+    </div>
+
+    <div class="vend-output" id="vend-output">
+      <div class="vo-main">Press any button above to see what you get</div>
+    </div>
+  </div>
+
+  <!-- BLAME METER -->
+  <div class="blame-section">
+    <div class="blame-title">CONGRESS BLAME METER</div>
+    <div class="blame-bar-bg">
+      <div class="blame-bar-fill" id="blame-fill">0%</div>
+    </div>
+    <div class="blame-desc" id="blame-desc">Keep pressing buttons to fill the meter...</div>
+  </div>
+
+  <div class="footer-note">
+    EDUCATIONAL SATIRE — Based on real data about Nari Shakti Vandan Act 2023,<br>
+    Delimitation projections & Census delay since 2021
+  </div>
+
+</div>
+
+<script>
+  var spinCount = 0;
+  var blameCount = 0;
+
+  var reelItems = [
+    { emoji: '🗺️', text: 'DELIMITATION' },
+    { emoji: '👩', text: 'NARI SHAKTI' },
+    { emoji: '📢', text: 'BLAME CONGRESS' },
+    { emoji: '🪷', text: 'BJP LOTUS' },
+    { emoji: '📊', text: 'NO CENSUS' },
+    { emoji: '🛣️', text: 'VIKAS' },
+    { emoji: '🔒', text: '2034 LOCK' },
+    { emoji: '🗳️', text: 'SEAT SHIFT' },
+  ];
+
+  var slotResults = [
+    {
+      combo: ['📢','📢','📢'],
+      title: 'JACKPOT! TRIPLE CONGRESS BLAME!',
+      fact: 'REALITY: BJP had full majority from 2014–2024. Could have passed women\'s quota any time. Chose not to.',
+      blame: true, type: 'lose'
+    },
+    {
+      combo: ['🔒','🔒','🔒'],
+      title: 'TRIPLE LOCK! Women\'s Seats: Locked till 2034. Census: Locked. Delimitation: Locked.',
+      fact: 'REALITY: Each lock is in government\'s own hands. Census → Delimitation → Women\'s Seats. All three delayed by choice.',
+      blame: false, type: 'lose'
+    },
+    {
+      combo: ['🗺️','👩','🔒'],
+      title: 'Delimitation first! Then women\'s seats! Promise!',
+      fact: 'REALITY: Delimitation uses 2031 census. Census hasn\'t started. Earliest women get seats: 2034 election.',
+      blame: false, type: 'lose'
+    },
+    {
+      combo: ['🗳️','🗳️','🪷'],
+      title: 'SEAT TRANSFER COMPLETE! TN -8 seats → UP +12 seats. Democracy!',
+      fact: 'REALITY: Tamil Nadu reduced population. Gets punished with fewer seats. UP grew population. Gets rewarded. This is the rigged game.',
+      blame: false, type: 'lose'
+    },
+    {
+      combo: ['📢','🪷','📢'],
+      title: 'Congress never cared about women! Only BJP cares!',
+      fact: 'REALITY: BJP also did nothing from 2014–2023. The bill sat for 9 years before passing — and even now needs 2034 to activate.',
+      blame: true, type: 'lose'
+    },
+    {
+      combo: ['📊','📊','📊'],
+      title: 'TRIPLE NOTHING! Census data: Missing. Caste data: Missing. Transparency: Missing.',
+      fact: 'REALITY: Census 2021 still not conducted in 2026. Longest gap since 1881. Suppressing data = controlling when delimitation happens.',
+      blame: false, type: 'lose'
+    },
+    {
+      combo: ['🛣️','🛣️','🛣️'],
+      title: 'VIKAS VIKAS VIKAS! Road built! Highway built! Women\'s rights... building...',
+      fact: 'REALITY: Infrastructure yes. Women\'s political representation: still 14% in Lok Sabha. One of lowest in world.',
+      blame: false, type: 'lose'
+    },
+    {
+      combo: ['👩','🪷','📢'],
+      title: 'Nari Shakti is soul of BJP! Congress hated women!',
+      fact: 'REALITY: India ranks 143rd out of 146 in Global Gender Gap Report 2024 in political empowerment. After 10 years of "Nari Shakti" government.',
+      blame: true, type: 'lose'
+    },
+  ];
+
+  var vendResponses = {
+    women: {
+      main: 'ERROR: Item out of stock until 2034.',
+      fact: 'WHY: Women\'s Reservation needs Delimitation. Delimitation needs Census. Census not started. 2034 is the EARLIEST possible date — if nothing else is delayed.',
+      blame: false
+    },
+    blame: {
+      main: 'DISPENSING: "Congress blocked women\'s reservation for 55 years. Only Modi Ji delivered!"',
+      fact: 'BUT WAIT: BJP also blocked it for 9 years (2014–2023) when they had full majority. The blame machine runs in both directions.',
+      blame: true
+    },
+    census: {
+      main: 'ERROR 404: Census data not found. Last update: 2011.',
+      fact: 'WHY IT MATTERS: No census = no delimitation = no women\'s reservation activation. Every year of delay = women wait longer.',
+      blame: false
+    },
+    vikas: {
+      main: 'DISPENSING: "Roads! Railways! Highways! Bullet trains! Development for all!"',
+      fact: 'BUT: India has 14% women in parliament. One of lowest globally. Roads don\'t vote. Women do — but with fewer seats than they deserve.',
+      blame: false
+    },
+    seats: {
+      main: 'ERROR: These seats are currently being re-allocated to UP/Bihar. Please check back in 2031.',
+      fact: 'THE MATH: Tamil Nadu has controlled population for decades. Post-delimitation it may lose 7–10 seats. This is the punishment for responsible governance.',
+      blame: false
+    },
+    namo: {
+      main: 'DISPENSING: "Mitron! Nari Shakti is our priority! Congress betrayed India! 140 crore people are with us! Jai Hind!"',
+      fact: 'BUT: Speeches don\'t give women seats. The Act is passed. The seats are locked. The date is 2034. The speech is free.',
+      blame: true
+    }
+  };
+
+  function updateBlame() {
+    var pct = Math.min(100, blameCount * 12);
+    document.getElementById('blame-fill').style.width = pct + '%';
+    document.getElementById('blame-fill').textContent = pct + '%';
+    var descs = [
+      'Keep pressing buttons...',
+      'Congress getting blamed...',
+      'Blame meter rising rapidly!',
+      'Congress blamed for everything including rain!',
+      'MAXIMUM BLAME ACHIEVED. Congress even blamed for 1857 revolt.',
+    ];
+    var idx = Math.min(descs.length - 1, Math.floor(pct / 25));
+    document.getElementById('blame-desc').textContent = descs[idx];
+    document.getElementById('cnt-blame').textContent = blameCount;
+  }
+
+  function spinMachine() {
+    var btn = document.getElementById('spin-btn');
+    btn.disabled = true;
+    btn.textContent = 'SPINNING...';
+
+    spinCount++;
+    document.getElementById('cnt-spin').textContent = spinCount;
+
+    var r1 = document.getElementById('reel1');
+    var r2 = document.getElementById('reel2');
+    var r3 = document.getElementById('reel3');
+
+    r1.classList.add('spinning');
+    r2.classList.add('spinning');
+    r3.classList.add('spinning');
+
+    var chosen = slotResults[spinCount % slotResults.length];
+
+    setTimeout(function() {
+      r1.classList.remove('spinning');
+      document.getElementById('rd1').innerHTML = '<span class="reel-emoji">' + chosen.combo[0] + '</span>';
+    }, 600);
+    setTimeout(function() {
+      r2.classList.remove('spinning');
+      document.getElementById('rd2').innerHTML = '<span class="reel-emoji">' + chosen.combo[1] + '</span>';
+    }, 900);
+    setTimeout(function() {
+      r3.classList.remove('spinning');
+      document.getElementById('rd3').innerHTML = '<span class="reel-emoji">' + chosen.combo[2] + '</span>';
+
+      var res = document.getElementById('slot-result');
+      res.className = 'slot-result ' + chosen.type;
+      res.innerHTML = '<div class="result-main">' + chosen.title + '</div><div class="result-fact">FACT CHECK: ' + chosen.fact + '</div>';
+
+      if (chosen.blame) { blameCount++; updateBlame(); }
+
+      btn.disabled = false;
+      btn.textContent = 'SPIN AGAIN';
+    }, 1200);
+  }
+
+  function vend(type) {
+    var resp = vendResponses[type];
+    var out = document.getElementById('vend-output');
+    out.innerHTML = '<div class="vo-main">' + resp.main + '</div><div class="vo-fact">REALITY: ' + resp.fact + '</div>';
+    if (resp.blame) { blameCount++; updateBlame(); }
+  }
+</script>
+</body>
+</html>
